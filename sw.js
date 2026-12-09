@@ -1,6 +1,6 @@
 // ElectroPlan offline support: the app is one HTML file. When online the latest version is fetched (and kept);
 // when offline the kept copy is used, so the installed app also opens without internet.
-const CACHE = 'electroplan-v1';
+const CACHE = 'electroplan-v2';
 const FILES = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -20,9 +20,10 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  const key = req.mode === 'navigate' ? './' : req;
+  const isNav = req.mode === 'navigate';
+  const key = isNav ? './' : req;
   e.respondWith(
-    fetch(req)
+    fetch(isNav ? new Request(req, { cache: 'no-cache' }) : req)
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
